@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>Points de Star</title>
+
+<!-- Configuration PWA iPhone -->
+<link rel="manifest" href="manifest.json" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Points de Star" />
+<link rel="apple-touch-icon" href="icon.svg" />
+<link rel="icon" type="image/svg+xml" href="icon.svg" />
+
+<!-- Typographies Éditoriales (Playfair Display + Plus Jakarta Sans) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- Client Supabase -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+--bg: #F6F1EB;
+--card: #FFFFFF;
+--card-alt: #EFE8DF;
+--border: #E2D9CC;
+--text: #1E1916;
+--muted: #7A6F66;
+--accent: #8E1B24;
+--accent-dark: #681017;
+--green: #3B6E52;
+--amber: #C87A28;
+--red: #C92A2A;
+--gold: #C8A26A;
+--serif: 'Playfair Display', Georgia, serif;
+--sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+* {
+box-sizing: border-box;
+margin: 0;
+padding: 0;
+-webkit-tap-highlight-color: transparent;
+}
+
+body {
+background-color: var(--bg);
+color: var(--text);
+font-family: var(--sans);
+min-height: 100vh;
+padding-bottom: calc(92px + env(safe-area-inset-bottom));
+padding-top: env(safe-area-inset-top);
+overflow-x: hidden;
+}
+
+/* --- SPLASH SCREEN GÊNANT --- */
+#splash {
+position: fixed;
+inset: 0;
+background: linear-gradient(145deg, #8E1B24, #590D13);
+color: #F6F1EB;
+z-index: 9999;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+padding: 32px;
+text-align: center;
+transition: opacity 0.6s ease, visibility 0.6s ease;
+}
+#splash.hidden {
+opacity: 0;
+visibility: hidden;
+pointer-events: none;
+}
+.splash-sub {
+font-size: 11px;
+letter-spacing: 3px;
+text-transform: uppercase;
+color: var(--gold);
+margin-bottom: 18px;
+}
+.splash-quote {
+font-family: var(--serif);
+font-size: 26px;
+line-height: 1.35;
+max-width: 340px;
+animation: popIn 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.splash-emojis {
+display: block;
+margin-top: 14px;
+font-size: 28px;
+letter-spacing: 2px;
+}
+@keyframes popIn {
+0% { transform: scale(0.85); opacity: 0; }
+100% { transform: scale(1); opacity: 1; }
+}
+
+/* --- LAYOUT GLOBAL --- */
+.container {
+max-width: 460px;
+margin: 0 auto;
+padding: 20px 18px;
+}
+
+header {
+display: flex;
+align-items: center;
+justify-content: space-between;
+margin-bottom: 20px;
+}
+.greeting-label {
+font-size: 12px;
+text-transform: uppercase;
+letter-spacing: 1.5px;
+color: var(--muted);
+font-weight: 600;
+}
+.greeting-name {
+font-family: var(--serif);
+font-size: 28px;
+font-weight: 700;
+color: var(--text);
+}
+.badge-a {
+display: flex;
+align-items: center;
+gap: 8px;
+background: var(--card);
+border: 1px solid var(--border);
+padding: 6px 12px 6px 6px;
+border-radius: 999px;
+font-size: 12px;
+font-weight: 600;
+color: var(--text);
+box-shadow: 0 2px 8px rgba(30, 25, 22, 0.04);
+}
+.badge-a-circle {
+width: 26px;
+height: 26px;
+border-radius: 50%;
+background: var(--accent);
+color: #FFF;
+font-family: var(--serif);
+font-weight: 700;
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 14px;
+}
+
+/* --- CARTES --- */
+.card {
+background: var(--card);
+border: 1px solid var(--border);
+border-radius: 24px;
+padding: 22px;
+margin-bottom: 14px;
+box-shadow: 0 6px 20px rgba(30, 25, 22, 0.03);
+}
+
+/* --- JAUGE PRINCIPALE --- */
+.gauge-card {
+text-align: center;
+padding: 28px 22px 24px;
+position: relative;
+overflow: hidden;
+}
+.gauge-wrap {
+position: relative;
+width: 196px;
+height: 196px;
+margin: 0 auto 16px;
+}
+.gauge-svg {
+transform: rotate(-90deg);
+width: 100%;
+height: 100%;
+}
+.gauge-bg {
+fill: none;
+stroke: var(--card-alt);
+stroke-width: 12;
+}
+.gauge-fill {
+fill: none;
+stroke: var(--green);
+stroke-width: 12;
+stroke-linecap: round;
+transition: stroke-dashoffset 0.8s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.4s ease;
+}
+.gauge-center {
+position: absolute;
+inset: 0;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+}
+.points-big {
+font-family: var(--serif);
+font-size: 54px;
+font-weight: 700;
+line-height: 1;
+}
+.points-max {
+font-size: 14px;
+color: var(--muted);
+margin-top: 6px;
+font-weight: 500;
+}
+.sarcastic-status {
+font-family: var(--serif);
+font-style: italic;
+font-size: 16px;
+color: var(--text);
+margin-bottom: 6px;
+}
+.probatoire-alert {
+display: none;
+margin-top: 12px;
+background: #FDF2F2;
+border: 1px solid #F3C6C6;
+color: var(--accent);
+padding: 10px 14px;
+border-radius: 14px;
+font-size: 12.5px;
+line-height: 1.4;
+}
+
+/* --- GRILLE 2 MINI CARTES --- */
+.grid-2 {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 12px;
+margin-bottom: 16px;
+}
+.mini-card {
+background: var(--card);
+border: 1px solid var(--border);
+border-radius: 20px;
+padding: 16px;
+}
+.mini-label {
+font-size: 11px;
+text-transform: uppercase;
+letter-spacing: 1px;
+color: var(--muted);
+font-weight: 600;
+margin-bottom: 8px;
+}
+.mini-val {
+font-family: var(--serif);
+font-size: 21px;
+font-weight: 700;
+color: var(--text);
+margin-bottom: 4px;
+}
+.mini-sub {
+font-size: 12px;
+color: var(--muted);
+line-height: 1.35;
+}
+
+/* --- BOUTONS --- */
+.actions-row {
+display: flex;
+gap: 10px;
+margin-bottom: 18px;
+}
+.btn {
+border: none;
+border-radius: 16px;
+padding: 15px 18px;
+font-family: var(--sans);
+font-size: 14px;
+font-weight: 600;
+cursor: pointer;
+transition: transform 0.12s ease, opacity 0.15s ease;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+gap: 8px;
+}
+.btn:active {
+transform: scale(0.97);
+}
+.btn-primary {
+flex: 1.35;
+background: var(--accent);
+color: #FFF;
+box-shadow: 0 6px 16px rgba(142, 27, 36, 0.22);
+}
+.btn-secondary {
+flex: 1;
+background: var(--card-alt);
+color: var(--text);
+border: 1px solid var(--border);
+}
+.btn-full {
+width: 100%;
+}
+
+/* --- LISTES HISTORIQUE --- */
+.section-title {
+font-family: var(--serif);
+font-size: 19px;
+margin: 18px 0 12px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+}
+.empty-state {
+text-align: center;
+padding: 26px 16px;
+color: var(--muted);
+font-size: 13.5px;
+background: var(--card-alt);
+border-radius: 18px;
+border: 1px dashed var(--border);
+}
+.event-item {
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 14px 16px;
+background: var(--card);
+border: 1px solid var(--border);
+border-radius: 18px;
+margin-bottom: 10px;
+}
+.event-left {
+display: flex;
+align-items: center;
+gap: 12px;
+}
+.event-icon {
+width: 40px;
+height: 40px;
+border-radius: 12px;
+background: var(--card-alt);
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 18px;
+flex-shrink: 0;
+}
+.event-title {
+font-weight: 600;
+font-size: 14px;
+margin-bottom: 2px;
+}
+.event-date {
+font-size: 12px;
+color: var(--muted);
+}
+.event-right {
+display: flex;
+align-items: center;
+gap: 10px;
+text-align: right;
+}
+.pill-pts {
+font-weight: 700;
+font-size: 13px;
+padding: 4px 10px;
+border-radius: 999px;
+}
+.pill-loss { background: #FDECEC; color: var(--red); }
+.pill-gain { background: #E9F3ED; color: var(--green); }
+.pill-euro { background: #F7EFE2; color: #8F5B14; }
+.btn-del {
+background: none;
+border: none;
+color: #B5ABA0;
+font-size: 16px;
+cursor: pointer;
+padding: 4px;
+}
+
+/* --- PALMARÈS CARTE VIP --- */
+.wallet-card {
+background: linear-gradient(135deg, #231D1A 0%, #3A2E28 100%);
+color: #F6F1EB;
+border-radius: 24px;
+padding: 24px;
+margin-bottom: 16px;
+position: relative;
+box-shadow: 0 12px 26px rgba(30, 25, 22, 0.16);
+}
+.wallet-top {
+display: flex;
+justify-content: space-between;
+align-items: center;
+font-size: 11px;
+letter-spacing: 2px;
+text-transform: uppercase;
+color: var(--gold);
+margin-bottom: 16px;
+}
+.wallet-amount {
+font-family: var(--serif);
+font-size: 44px;
+font-weight: 700;
+margin-bottom: 4px;
+}
+.wallet-sub {
+font-size: 12.5px;
+color: #C9BEB3;
+margin-bottom: 16px;
+}
+.regret-box {
+background: rgba(246, 241, 235, 0.09);
+border: 1px solid rgba(200, 162, 106, 0.3);
+border-radius: 14px;
+padding: 12px 14px;
+font-size: 13px;
+line-height: 1.4;
+color: #F6F1EB;
+}
+
+/* --- BADGES --- */
+.badges-grid {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 10px;
+margin-bottom: 18px;
+}
+.badge-card {
+background: var(--card);
+border: 1px solid var(--border);
+border-radius: 16px;
+padding: 12px;
+display: flex;
+align-items: center;
+gap: 10px;
+opacity: 0.42;
+filter: grayscale(1);
+transition: all 0.3s ease;
+}
+.badge-card.unlocked {
+opacity: 1;
+filter: none;
+border-color: var(--gold);
+background: #FFFDF9;
+}
+.badge-emoji { font-size: 22px; }
+.badge-name { font-size: 12.5px; font-weight: 700; }
+.badge-desc { font-size: 11px; color: var(--muted); }
+
+/* --- TABS & NAVIGATION BAS --- */
+.tab-view { display: none; animation: fadeIn 0.22s ease; }
+.tab-view.active { display: block; }
+@keyframes fadeIn {
+from { opacity: 0; transform: translateY(4px); }
+to { opacity: 1; transform: translateY(0); }
+}
+
+.tab-bar {
+position: fixed;
+bottom: 0;
+left: 0;
+right: 0;
+background: rgba(246, 241, 235, 0.88);
+backdrop-filter: blur(16px);
+-webkit-backdrop-filter: blur(16px);
+border-top: 1px solid var(--border);
+display: flex;
+justify-content: space-around;
+padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+z-index: 100;
+}
+.tab-btn {
+background: none;
+border: none;
+color: var(--muted);
+font-family: var(--sans);
+font-size: 11px;
+font-weight: 600;
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 4px;
+cursor: pointer;
+flex: 1;
+}
+.tab-btn svg {
+width: 22px;
+height: 22px;
+stroke-width: 2;
+}
+.tab-btn.active {
+color: var(--accent);
+}
+
+/* --- MODALES (TIROIRS BAS) --- */
+.modal-backdrop {
+position: fixed;
+inset: 0;
+background: rgba(30, 25, 22, 0.45);
+backdrop-filter: blur(3px);
+z-index: 500;
+display: none;
+align-items: flex-end;
+justify-content: center;
+}
+.modal-backdrop.open { display: flex; }
+.modal-sheet {
+background: var(--bg);
+width: 100%;
+max-width: 460px;
+border-radius: 28px 28px 0 0;
+padding: 24px 20px calc(28px + env(safe-area-inset-bottom));
+max-height: 90vh;
+overflow-y: auto;
+animation: slideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes slideUp {
+from { transform: translateY(100%); }
+to { transform: translateY(0); }
+}
+.modal-header {
+display: flex;
+justify-content: space-between;
+align-items: center;
+margin-bottom: 18px;
+}
+.modal-title {
+font-family: var(--serif);
+font-size: 22px;
+font-weight: 700;
+}
+.close-btn {
+background: var(--card-alt);
+border: none;
+width: 32px;
+height: 32px;
+border-radius: 50%;
+font-size: 16px;
+cursor: pointer;
+color: var(--text);
+}
+
+.form-group { margin-bottom: 14px; }
+.form-label {
+display: block;
+font-size: 12.5px;
+font-weight: 600;
+margin-bottom: 6px;
+color: var(--text);
+}
+.form-control {
+width: 100%;
+padding: 13px 14px;
+border-radius: 14px;
+border: 1px solid var(--border);
+background: var(--card);
+font-family: var(--sans);
+font-size: 14px;
+color: var(--text);
+}
+.form-hint {
+font-size: 11.5px;
+color: var(--muted);
+margin-top: 5px;
+line-height: 1.35;
+}
+.checkbox-row {
+display: flex;
+align-items: center;
+gap: 10px;
+padding: 12px 14px;
+background: var(--card);
+border: 1px solid var(--border);
+border-radius: 14px;
+margin-bottom: 14px;
+cursor: pointer;
+font-size: 13.5px;
+font-weight: 500;
+}
+.checkbox-row input {
+width: 18px;
+height: 18px;
+accent-color: var(--accent);
+}
+
+/* --- RÉGLAGES --- */
+.setting-row {
+display: flex;
+justify-content: space-between;
+align-items: center;
+padding: 14px 0;
+border-bottom: 1px solid var(--border);
+}
+.setting-row:last-child { border-bottom: none; }
+.sync-dot {
+display: inline-block;
+width: 8px;
+height: 8px;
+border-radius: 50%;
+background: var(--green);
+margin-right: 6px;
+}
+</style>
+</head>
+<body>
+
+<!-- ÉCRAN SPLASH GÊNANT -->
+<div id="splash">
+<div class="splash-sub">Points de Star • Club VIP</div>
+<div class="splash-quote">
+« Oublie pas t'es la meilleure pilote qui existe »
+<span class="splash-emojis">🤙🤙🤙🤙🤙🤙🤙🤙</span>
+</div>
+</div>
+
+<div class="container">
+<!-- EN-TÊTE -->
+<header>
+<div>
+<div class="greeting-label">Carnet de route</div>
+<div class="greeting-name" id="ui-prenom">Bonjour Selma</div>
+</div>
+<div class="badge-a" id="ui-badge-probatoire">
+<div class="badge-a-circle">A</div>
+<span id="ui-days-permis">Jeune Pilote</span>
+</div>
+</header>
+
+<!-- ONGLET 1 : MON PERMIS -->
+<section id="tab-permis" class="tab-view active">
+<div class="card gauge-card">
+<div class="gauge-wrap">
+<svg class="gauge-svg" viewBox="0 0 200 200">
+<circle class="gauge-bg" cx="100" cy="100" r="84"></circle>
+<circle id="gauge-circle" class="gauge-fill" cx="100" cy="100" r="84" stroke-dasharray="527.78" stroke-dashoffset="0"></circle>
+</svg>
+<div class="gauge-center">
+<div class="points-big" id="ui-points">--</div>
+<div class="points-max" id="ui-plafond">sur 6 points</div>
+</div>
+</div>
+<div class="sarcastic-status" id="ui-status-quote">Chargement du palmarès...</div>
+<div class="probatoire-alert" id="ui-stage-alert">
+⚠️ <strong>Alerte Probatoire :</strong> Une perte de 3 points ou plus d'un coup entraîne généralement l'obligation de faire un stage de sensibilisation (après réception de la lettre 48N).
+</div>
+</div>
+
+<div class="grid-2">
+<div class="mini-card">
+<div class="mini-label" id="ui-timer1-label">Récupération</div>
+<div class="mini-val" id="ui-timer1-val">--</div>
+<div class="mini-sub" id="ui-timer1-sub">Calcul en cours...</div>
+</div>
+<div class="mini-card">
+<div class="mini-label">Fin du « A »</div>
+<div class="mini-val" id="ui-timer2-val">--</div>
+<div class="mini-sub" id="ui-timer2-sub">Cap vers les 12 points</div>
+</div>
+</div>
+
+<div class="actions-row">
+<button class="btn btn-primary" onclick="openModal('modal-perte')">
+− J'ai fait une bêtise
+</button>
+<button class="btn btn-secondary" onclick="openModal('modal-gain')">
++ Récupérer
+</button>
+</div>
+
+<div class="section-title">
+<span>Mouvements de points</span>
+</div>
+<div id="list-points"></div>
+</section>
+
+<!-- ONGLET 2 : PALMARÈS DES AMENDES -->
+<section id="tab-palmares" class="tab-view">
+<div class="wallet-card">
+<div class="wallet-top">
+<span>Mécénat Routier</span>
+<span> République Française</span>
+</div>
+<div class="wallet-amount" id="ui-total-euros">0 €</div>
+<div class="wallet-sub">généreusement offerts au Trésor Public</div>
+<div class="regret-box" id="ui-regret-converter">
+☕ Équivalent : Zéro amende ! Ton budget Iced Matcha Latte est intact.
+</div>
+</div>
+
+<button class="btn btn-primary btn-full" style="margin-bottom: 18px;" onclick="openModal('modal-amende')">
++ Ajouter une amende au palmarès
+</button>
+
+<div class="section-title"><span>Trophées débloqués</span></div>
+<div class="badges-grid">
+<div class="badge-card" id="badge-first">
+<div class="badge-emoji">🥂</div>
+<div>
+<div class="badge-name">Baptême Chic</div>
+<div class="badge-desc">1ère contribution</div>
+</div>
+</div>
+<div class="badge-card" id="badge-flash">
+<div class="badge-emoji">📸</div>
+<div>
+<div class="badge-name">Photogénique</div>
+<div class="badge-desc">1er flash radar</div>
+</div>
+</div>
+<div class="badge-card" id="badge-park">
+<div class="badge-emoji">🅿️</div>
+<div>
+<div class="badge-name">VIP du Trottoir</div>
+<div class="badge-desc">2 stationnements</div>
+</div>
+</div>
+<div class="badge-card" id="badge-vip">
+<div class="badge-emoji">👑</div>
+<div>
+<div class="badge-name">Grand Mécène</div>
+<div class="badge-desc">Plus de 180 € cumulés</div>
+</div>
+</div>
+</div>
+
+<div class="section-title"><span>Historique des amendes</span></div>
+<div id="list-amendes"></div>
+</section>
+
+<!-- ONGLET 3 : RÉGLAGES & INFOS -->
+<section id="tab-reglages" class="tab-view">
+<div class="card">
+<div class="section-title" style="margin-top:0;"><span>Profil de conduite</span></div>
+
+<div class="setting-row">
+<div>
+<div style="font-weight:600; font-size:14px;">Synchronisation Cloud</div>
+<div style="font-size:12px; color:var(--muted);">Multi-appareils en temps réel</div>
+</div>
+<div style="font-size:12.5px; font-weight:600;"><span class="sync-dot"></span>Actif</div>
+</div>
+
+<div class="setting-row">
+<div>
+<div style="font-weight:600; font-size:14px;">Date d'obtention</div>
+<div style="font-size:12px; color:var(--muted);">Permis probatoire</div>
+</div>
+<input type="date" id="set-date-permis" class="form-control" style="width:auto; padding:8px 10px;" onchange="saveSettings()" />
+</div>
+
+<div class="setting-row">
+<div>
+<div style="font-weight:600; font-size:14px;">Conduite accompagnée (AAC)</div>
+<div style="font-size:12px; color:var(--muted);">2 ans au lieu de 3 ans</div>
+</div>
+<input type="checkbox" id="set-aac" style="width:20px; height:20px; accent-color:var(--accent);" onchange="saveSettings()" />
+</div>
+
+<div class="setting-row">
+<div>
+<div style="font-weight:600; font-size:14px;">Forcer le solde actuel</div>
+<div style="font-size:12px; color:var(--muted);">Vide = calcul automatique</div>
+</div>
+<input type="number" id="set-override" min="0" max="12" placeholder="Auto" class="form-control" style="width:82px; padding:8px 10px; text-align:center;" onchange="saveSettings()" />
+</div>
+</div>
+
+<div class="card" style="font-size:13px; line-height:1.55; color:var(--muted);">
+<div style="font-family:var(--serif); font-size:17px; color:var(--text); font-weight:700; margin-bottom:8px;">
+Mémo Survie (Code de la route)
+</div>
+<p style="margin-bottom:8px;">• <strong>Permis probatoire classique :</strong> Départ à 6 points. Tu gagnes généralement +2 points à chaque anniversaire (23 juillet) <em>uniquement</em> si tu n'as perdu aucun point jusque-là. Dès la première perte, le plafond reste bloqué jusqu'aux 3 ans.</p>
+<p style="margin-bottom:8px;">• <strong>Délai de 6 mois :</strong> Pour une perte d'<strong>1 seul point</strong>, récupéré au bout de 6 mois sans nouvelle infraction.</p>
+<p>• <strong>Délai de 2 ou 3 ans :</strong> Selon l'infraction, il faut passer 2 ou 3 ans sans aucune nouvelle perte de points pour tout récupérer. Chaque nouvelle bêtise relance le chronomètre à zéro (à vérifier sur Télépoints pour la date officielle d'enregistrement).</p>
+</div>
+</section>
+</div>
+
+<!-- BARRE DE NAVIGATION BASSE -->
+<nav class="tab-bar">
+<button class="tab-btn active" onclick="switchTab('permis', this)">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+<span>Mon Permis</span>
+</button>
+<button class="tab-btn" onclick="switchTab('palmares', this)">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M16 12.5h.01"/><path d="M3 10h18"/></svg>
+<span>Palmarès (€)</span>
+</button>
+<button class="tab-btn" onclick="switchTab('reglages', this)">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+<span>Réglages</span>
+</button>
+</nav>
+
+<!-- MODALE 1 : PERTE DE POINTS -->
+<div class="modal-backdrop" id="modal-perte">
+<div class="modal-sheet">
+<div class="modal-header">
+<div class="modal-title">Nouvelle bêtise</div>
+<button class="close-btn" onclick="closeModals()">✕</button>
+</div>
+
+<div class="form-group">
+<label class="form-label">Raison du drame</label>
+<select id="perte-motif" class="form-control" onchange="onMotifChange()">
+<option value="vitesse1" data-pts="1" data-mois="6" data-euro="68" data-cat="radar">📸 Petit excès moins de 20 km/h (-1 pt • 6 mois)</option>
+<option value="vitesse1_ville" data-pts="1" data-mois="6" data-euro="135" data-cat="radar">📸 Petit excès moins de 20 km/h en ville (-1 pt • 6 mois)</option>
+<option value="vitesse2" data-pts="2" data-mois="24" data-euro="135" data-cat="radar">🏎️ Excès entre 20 et 29 km/h (-2 pts • 2 ans)</option>
+<option value="vitesse3" data-pts="3" data-mois="36" data-euro="135" data-cat="radar">🚀 Excès entre 30 et 39 km/h (-3 pts • 3 ans)</option>
+<option value="telephone" data-pts="3" data-mois="36" data-euro="135" data-cat="tel">📱 Téléphone en main / Écouteurs (-3 pts • 3 ans)</option>
+<option value="feu" data-pts="4" data-mois="36" data-euro="135" data-cat="feu">🚦 Feu rouge / Stop / Sens interdit (-4 pts • 3 ans)</option>
+<option value="ceinture" data-pts="3" data-mois="36" data-euro="135" data-cat="autre">💺 Ceinture oubliée / Ligne continue (-3 pts • 3 ans)</option>
+<option value="priorite" data-pts="4" data-mois="36" data-euro="135" data-cat="autre">🚶 Refus de priorité piéton (-6 pts) / classique (-4 pts)</option>
+<option value="custom" data-pts="1" data-mois="24" data-euro="90" data-cat="autre">✍️ Autre motif (personnalisé)</option>
+</select>
+</div>
+
+<div id="custom-perte-fields" style="display:none;">
+<div class="form-group">
+<label class="form-label">Nom de la bêtise</label>
+<input type="text" id="perte-custom-titre" class="form-control" placeholder="Ex: Clignotant en option" />
+</div>
+<div class="grid-2">
+<div class="form-group">
+<label class="form-label">Points perdus</label>
+<input type="number" id="perte-custom-pts" class="form-control" value="1" min="1" max="6" />
+</div>
+<div class="form-group">
+<label class="form-label">Délai récup.</label>
+<select id="perte-custom-mois" class="form-control">
+<option value="6">6 mois</option>
+<option value="24" selected>2 ans</option>
+<option value="36">3 ans</option>
+</select>
+</div>
+</div>
+</div>
+
+<div class="form-group">
+<label class="form-label">Date du paiement de l'amende</label>
+<input type="date" id="perte-date" class="form-control" />
+<div class="form-hint">Astuce : le compte à rebours officiel démarre au paiement de l'amende ( pas le jour du flash).</div>
+</div>
+
+<label class="checkbox-row">
+<input type="checkbox" id="perte-add-euro" checked onchange="togglePerteEuro()" />
+<span>Ajouter aussi l'amende au Palmarès (€)</span>
+</label>
+
+<div class="form-group" id="perte-euro-group">
+<label class="form-label">Montant payé (€)</label>
+<input type="number" id="perte-euro" class="form-control" value="68" min="0" step="1" />
+<div class="form-hint">Modifiable (ex: 45 € ou 90 € en tarif minoré si payé vite).</div>
+</div>
+
+<button class="btn btn-primary btn-full" onclick="submitPerte()">Enregistrer la bêtise</button>
+</div>
+</div>
+
+<!-- MODALE 2 : GAIN DE POINTS -->
+<div class="modal-backdrop" id="modal-gain">
+<div class="modal-sheet">
+<div class="modal-header">
+<div class="modal-title">Récupération de points</div>
+<button class="close-btn" onclick="closeModals()">✕</button>
+</div>
+
+<div class="form-group">
+<label class="form-label">Comment les as-tu récupérés ?</label>
+<select id="gain-motif" class="form-control" onchange="onGainChange()">
+<option value="stage" data-pts="4">🎓 Stage de récupération (+4 pts max)</option>
+<option value="auto1" data-pts="1">⏱️ Fin des 6 mois sans bêtise (+1 pt)</option>
+<option value="auto_full" data-pts="12">✨ Délai de 2/3 ans écoulé (Retour au max)</option>
+<option value="custom" data-pts="2">✍️ Ajustement manuel (+ pts)</option>
+</select>
+</div>
+
+<div class="form-group">
+<label class="form-label">Points récupérés</label>
+<input type="number" id="gain-pts" class="form-control" value="4" min="1" max="12" />
+</div>
+
+<div class="form-group">
+<label class="form-label">Date</label>
+<input type="date" id="gain-date" class="form-control" />
+</div>
+
+<button class="btn btn-primary btn-full" onclick="submitGain()">Valider les points</button>
+</div>
+</div>
+
+<!-- MODALE 3 : AMENDE SEULE (STATIONNEMENT, ETC.) -->
+<div class="modal-backdrop" id="modal-amende">
+<div class="modal-sheet">
+<div class="modal-header">
+<div class="modal-title">Ajouter au Palmarès</div>
+<button class="close-btn" onclick="closeModals()">✕</button>
+</div>
+
+<div class="form-group">
+<label class="form-label">Type d'amende (sans retrait de point)</label>
+<select id="amende-cat" class="form-control" onchange="onAmendeCatChange()">
+<option value="stationnement" data-euro="35" data-label="Stationnement VIP non payé (FPS)">🅿️ Stationnement / FPS Paris (35 € ou 50 €)</option>
+<option value="stationnement_genant" data-euro="135" data-label="Stationnement très créatif">🚧 Stationnement gênant (135 €)</option>
+<option value="radar" data-euro="68" data-label="Souvenir photo radar">📸 Amende radar (déjà comptée ou sans point)</option>
+<option value="autre" data-euro="35" data-label="Contribution spontanée">💸 Autre amende</option>
+</select>
+</div>
+
+<div class="form-group">
+<label class="form-label">Petit nom de l'amende</label>
+<input type="text" id="amende-titre" class="form-control" value="Stationnement VIP non payé (FPS)" />
+</div>
+
+<div class="grid-2">
+<div class="form-group">
+<label class="form-label">Montant (€)</label>
+<input type="number" id="amende-montant" class="form-control" value="35" min="1" />
+</div>
+<div class="form-group">
+<label class="form-label">Date</label>
+<input type="date" id="amende-date" class="form-control" />
+</div>
+</div>
+
+<button class="btn btn-primary btn-full" onclick="submitAmendeSeule()">Ajouter au mur de la gloire</button>
+</div>
+</div>
+
+<script>
+// --- CONNEXION SUPABASE ---
+const SUPABASE_URL = 'https://ccoqprbxbwchbdkapvjg.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_uTdt17SCRti719WdWmn_UA_JNBRJoCB';
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let profil = {
+id: 1,
+prenom: 'Selma',
+date_permis: '2026-07-23',
+aac: false,
+ajustement_manuel: null
+};
+let evenements = [];
+
+// --- INITIALISATION & SPLASH SCREEN ---
+window.addEventListener('DOMContentLoaded', async () => {
+const today = new Date().toISOString().split('T')[0];
+document.getElementById('perte-date').value = today;
+document.getElementById('gain-date').value = today;
+document.getElementById('amende-date').value = today;
+
+// Masquer le splash gênant après 2.1 secondes
+setTimeout(() => {
+document.getElementById('splash').classList.add('hidden');
+}, 2100);
+
+await loadAllData();
+});
+
+async function loadAllData() {
+try {
+const { data: pData } = await db.from('profil').select('*').eq('id', 1).single();
+if (pData) profil = pData;
+
+const { data: eData } = await db.from('evenements').select('*').order('date_evenement', { ascending: false });
+if (eData) evenements = eData;
+} catch (err) {
+console.error('Erreur chargement Supabase:', err);
+}
+renderAll();
+}
+
+// --- CALCUL INTELLIGENT PERMIS PROBATOIRE & DÉLAIS ---
+function computeLicenseState() {
+const now = new Date();
+const start = new Date(profil.date_permis + 'T00:00:00');
+const totalYearsProbatoire = profil.aac ? 2 : 3;
+const yearlyStep = profil.aac ? 3 : 2;
+
+const endProbatoire = new Date(start);
+endProbatoire.setFullYear(start.getFullYear() + totalYearsProbatoire);
+
+const isStillProbatoire = now < endProbatoire;
+
+// Trier chronologiquement du plus ancien au plus récent
+const sorted = [...evenements].sort((a, b) => new Date(a.date_evenement) - new Date(b.date_evenement));
+const losses = sorted.filter(e => e.type === 'perte' && e.points_delta < 0);
+
+// Date de la toute première perte de points (bloque la hausse annuelle du plafond en probatoire)
+const firstLossDate = losses.length > 0 ? new Date(losses[0].date_evenement + 'T00:00:00') : null;
+
+// Calcul du plafond actuel
+let plafond = 6;
+if (!isStillProbatoire) {
+plafond = 12;
+} else {
+for (let y = 1; y <= totalYearsProbatoire; y++) {
+const anniv = new Date(start);
+anniv.setFullYear(start.getFullYear() + y);
+if (now >= anniv) {
+if (!firstLossDate || firstLossDate > anniv) {
+plafond = Math.min(12, plafond + yearlyStep);
+}
+}
+}
+}
+
+// Calcul des points actuels
+let currentPoints = plafond;
+for (const ev of sorted) {
+if (ev.type === 'perte' || ev.type === 'gain') {
+currentPoints += Number(ev.points_delta || 0);
+if (currentPoints > plafond) currentPoints = plafond;
+if (currentPoints < 0) currentPoints = 0;
+}
+}
+
+if (profil.ajustement_manuel !== null && profil.ajustement_manuel !== '' && !isNaN(profil.ajustement_manuel)) {
+currentPoints = Math.min(plafond, Math.max(0, Number(profil.ajustement_manuel)));
+}
+
+// Calcul du chronomètre de récupération
+let recoveryInfo = { label: 'Prochain bonus', val: 'Max atteint', sub: 'Aucune perte en cours ✨' };
+
+if (currentPoints < plafond && losses.length > 0) {
+const lastLoss = losses[losses.length - 1];
+const lastLossDate = new Date(lastLoss.date_evenement + 'T00:00:00');
+// Le délai global de retour au plafond est gouverné par le délai le plus lourd des pertes actives (24 ou 36 mois, ou 6 mois si juste -1 pt)
+const maxDelayMonths = Math.max(...losses.map(l => Number(l.delai_mois || 24)));
+
+// Cas d'un point unique récupérable en 6 mois
+if (Math.abs(lastLoss.points_delta) === 1 && Number(lastLoss.delai_mois) === 6) {
+const sixMonthsDate = new Date(lastLossDate);
+sixMonthsDate.setMonth(sixMonthsDate.getMonth() + 6);
+const diffDays = Math.ceil((sixMonthsDate - now) / (1000 * 60 * 60 * 24));
+
+if (diffDays > 0) {
+recoveryInfo = {
+label: 'Récupération (+1 pt)',
+val: `${diffDays} j`,
+sub: `Prévu le ${formatDateShort(sixMonthsDate)}`
+};
+} else {
+recoveryInfo = {
+label: 'Récupération',
+val: 'Dispo !',
+sub: `Les 6 mois sont passés (+1 pt à valider)`
+};
+}
+} else {
+const fullRecDate = new Date(lastLossDate);
+fullRecDate.setMonth(fullRecDate.getMonth() + maxDelayMonths);
+const diffDays = Math.ceil((fullRecDate - now) / (1000 * 60 * 60 * 24));
+
+if (diffDays > 0) {
+recoveryInfo = {
+label: 'Retour au max',
+val: diffDays > 365 ? `${Math.round(diffDays / 30.4)} mois` : `${diffDays} j`,
+sub: `Le ${formatDateShort(fullRecDate)} sans bêtise`
+};
+} else {
+recoveryInfo = {
+label: 'Récupération',
+val: 'Dispo !',
+sub: `Délai écoulé, clique sur + Récupérer`
+};
+}
+}
+} else if (isStillProbatoire && !firstLossDate) {
+// Prochain anniversaire +2 pts
+let nextAnniv = null;
+for (let y = 1; y <= totalYearsProbatoire; y++) {
+const anniv = new Date(start);
+anniv.setFullYear(start.getFullYear() + y);
+if (anniv > now) { nextAnniv = anniv; break; }
+}
+if (nextAnniv) {
+const diffDays = Math.ceil((nextAnniv - now) / (1000 * 60 * 60 * 24));
+recoveryInfo = {
+label: `Bonus +${yearlyStep} pts`,
+val: `${diffDays} j`,
+sub: `Le ${formatDateShort(nextAnniv)} (zéro bêtise !)`
+};
+}
+}
+
+// Alerte stage probatoire si perte >= 3 pts d'un coup
+const hasHeavyProbatoireLoss = isStillProbatoire && losses.some(l => Math.abs(l.points_delta) >= 3);
+
+const daysSinceStart = Math.max(0, Math.floor((now - start) / (1000 * 60 * 60 * 24)));
+const daysUntilEndProb = Math.ceil((endProbatoire - now) / (1000 * 60 * 60 * 24));
+
+return {
+plafond,
+currentPoints,
+isStillProbatoire,
+endProbatoire,
+daysSinceStart,
+daysUntilEndProb,
+recoveryInfo,
+hasHeavyProbatoireLoss
+};
+}
+
+// --- AFFICHAGE INTERFACE ---
+function renderAll() {
+const state = computeLicenseState();
+
+// En-tête
+document.getElementById('ui-prenom').textContent = `Bonjour ${profil.prenom || 'Selma'}`;
+const badgeEl = document.getElementById('ui-badge-probatoire');
+if (state.isStillProbatoire) {
+badgeEl.style.display = 'flex';
+document.getElementById('ui-days-permis').textContent = `${state.daysSinceStart} j de permis`;
+} else {
+badgeEl.style.display = 'none';
+}
+
+// Jauge circulaire
+document.getElementById('ui-points').textContent = state.currentPoints;
+document.getElementById('ui-plafond').textContent = `sur ${state.plafond} points`;
+
+const circumference = 527.78;
+const ratio = state.plafond > 0 ? state.currentPoints / state.plafond : 0;
+const circle = document.getElementById('gauge-circle');
+circle.style.strokeDashoffset = circumference * (1 - ratio);
+
+if (ratio >= 0.8) circle.style.stroke = 'var(--green)';
+else if (ratio >= 0.5) circle.style.stroke = 'var(--amber)';
+else circle.style.stroke = 'var(--red)';
+
+// Phrase sarcastique adaptée
+document.getElementById('ui-status-quote').textContent = getSarcasticQuote(state.currentPoints, state.plafond);
+document.getElementById('ui-stage-alert').style.display = state.hasHeavyProbatoireLoss ? 'block' : 'none';
+
+// Mini cartes chronomètres
+document.getElementById('ui-timer1-label').textContent = state.recoveryInfo.label;
+document.getElementById('ui-timer1-val').textContent = state.recoveryInfo.val;
+document.getElementById('ui-timer1-sub').textContent = state.recoveryInfo.sub;
+
+if (state.isStillProbatoire) {
+document.getElementById('ui-timer2-val').textContent = state.daysUntilEndProb > 365
+? `${(state.daysUntilEndProb / 365).toFixed(1).replace('.', ',')} ans`
+: `${state.daysUntilEndProb} j`;
+document.getElementById('ui-timer2-sub').textContent = `Liberté le ${formatDateShort(state.endProbatoire)}`;
+} else {
+document.getElementById('ui-timer2-val').textContent = '12 pts';
+document.getElementById('ui-timer2-sub').textContent = 'Adieu le disque A !';
+}
+
+// Liste mouvements de points
+const ptsEvents = evenements.filter(e => e.type === 'perte' || e.type === 'gain');
+const listPtsEl = document.getElementById('list-points');
+if (ptsEvents.length === 0) {
+listPtsEl.innerHTML = `<div class="empty-state">Casier vierge. La préfecture n'a encore rien à te reprocher ✨</div>`;
+} else {
+listPtsEl.innerHTML = ptsEvents.map(ev => {
+const isLoss = ev.points_delta < 0;
+return `
+<div class="event-item">
+<div class="event-left">
+<div class="event-icon">${getCatIcon(ev.categorie, ev.type)}</div>
+<div>
+<div class="event-title">${escapeHtml(ev.titre)}</div>
+<div class="event-date">${formatDateLong(ev.date_evenement)}${isLoss && ev.delai_mois ? ` • Chrono ${ev.delai_mois === 6 ? '6 mois' : (ev.delai_mois / 12) + ' ans'}` : ''}</div>
+</div>
+</div>
+<div class="event-right">
+<span class="pill-pts ${isLoss ? 'pill-loss' : 'pill-gain'}">${isLoss ? ev.points_delta : '+' + ev.points_delta} pt${Math.abs(ev.points_delta) > 1 ? 's' : ''}</span>
+<button class="btn-del" onclick="deleteEvent('${ev.id}')" title="Supprimer">✕</button>
+</div>
+</div>
+`;
+}).join('');
+}
+
+// Palmarès des amendes
+const fineEvents = evenements.filter(e => Number(e.montant) > 0);
+const totalEuros = fineEvents.reduce((acc, e) => acc + Number(e.montant || 0), 0);
+
+document.getElementById('ui-total-euros').textContent = `${totalEuros % 1 === 0 ? totalEuros : totalEuros.toFixed(2)} €`;
+document.getElementById('ui-regret-converter').textContent = getRegretText(totalEuros);
+
+// Badges
+document.getElementById('badge-first').classList.toggle('unlocked', fineEvents.length >= 1);
+document.getElementById('badge-flash').classList.toggle('unlocked', evenements.some(e => e.categorie === 'radar'));
+document.getElementById('badge-park').classList.toggle('unlocked', evenements.filter(e => e.categorie.startsWith('stationnement')).length >= 2);
+document.getElementById('badge-vip').classList.toggle('unlocked', totalEuros >= 180);
+
+const listAmendesEl = document.getElementById('list-amendes');
+if (fineEvents.length === 0) {
+listAmendesEl.innerHTML = `<div class="empty-state">0 € dépensé. Le Royal Monceau peut être fier de sa pilote.</div>`;
+} else {
+listAmendesEl.innerHTML = fineEvents.map(ev => `
+<div class="event-item">
+<div class="event-left">
+<div class="event-icon">${getCatIcon(ev.categorie, ev.type)}</div>
+<div>
+<div class="event-title">${escapeHtml(ev.titre)}</div>
+<div class="event-date">${formatDateLong(ev.date_evenement)}</div>
+</div>
+</div>
+<div class="event-right">
+<span class="pill-pts pill-euro">${Number(ev.montant)} €</span>
+<button class="btn-del" onclick="deleteEvent('${ev.id}')" title="Supprimer">✕</button>
+</div>
+</div>
+`).join('');
+}
+
+// Réglages inputs
+document.getElementById('set-date-permis').value = profil.date_permis;
+document.getElementById('set-aac').checked = !!profil.aac;
+document.getElementById('set-override').value = profil.ajustement_manuel !== null ? profil.ajustement_manuel : '';
+}
+
+function getSarcasticQuote(pts, max) {
+if (pts === max) return '« Citoyenne modèle. Même le voiturier du Palace est admiratif. »';
+if (pts === max - 1) return '« Un tout petit point en moins. L’élégance reste intacte. »';
+if (pts >= Math.ceil(max / 2)) return '« Zone de turbulences légères. On lève le pied avenue Hoche. »';
+if (pts >= 2) return '« À ce rythme-là, commence à regarder la couleur de ton futur Vélib. »';
+if (pts === 1) return '« IL RESTE 1 POINT. Même une trottinette a la priorité sur toi. »';
+return '« 0 point... Bon, le métro parisien a aussi son charme. »';
+}
+
+function getRegretText(euros) {
+if (euros === 0) return '☕ Équivalent : Zéro amende ! Ton budget Iced Matcha Latte est 100 % intact.';
+if (euros <= 40) return `🍵 Équivalent : Environ ${Math.max(1, Math.round(euros / 6.5))} Iced Latte dans un beau café parisien partis en fumée.`;
+if (euros <= 100) return '🥐 Équivalent : Un très beau brunch pour deux... généreusement offert à la Préfecture.';
+if (euros <= 200) return '👠 Équivalent : Une pièce canon en boutique sacrifiée pour les radars français.';
+if (euros <= 350) return '🍸 Équivalent : Une soirée cocktails & pâtisseries au bar du Palace pour l’agent verbalisateur.';
+return '✈️ Équivalent : Un week-end à Milan. Le Trésor Public envisage de t’envoyer une boîte de chocolats.';
+}
+
+function getCatIcon(cat, type) {
+if (type === 'gain') return '✨';
+if (cat === 'radar') return '📸';
+if (cat === 'tel') return '📱';
+if (cat === 'feu') return '🚦';
+if (cat && cat.startsWith('stationnement')) return '🅿️';
+return '🚗';
+}
+
+// --- ACTIONS & FORMULAIRES ---
+function switchTab(name, btn) {
+document.querySelectorAll('.tab-view').forEach(s => s.classList.remove('active'));
+document.getElementById('tab-' + name).classList.add('active');
+document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+btn.classList.add('active');
+window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function openModal(id) {
+document.getElementById(id).classList.add('open');
+}
+function closeModals() {
+document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open'));
+}
+
+function onMotifChange() {
+const sel = document.getElementById('perte-motif');
+const opt = sel.options[sel.selectedIndex];
+const isCustom = sel.value === 'custom';
+document.getElementById('custom-perte-fields').style.display = isCustom ? 'block' : 'none';
+document.getElementById('perte-euro').value = opt.dataset.euro || 68;
+}
+
+function togglePerteEuro() {
+const checked = document.getElementById('perte-add-euro').checked;
+document.getElementById('perte-euro-group').style.display = checked ? 'block' : 'none';
+}
+
+function onGainChange() {
+const sel = document.getElementById('gain-motif');
+const opt = sel.options[sel.selectedIndex];
+document.getElementById('gain-pts').value = opt.dataset.pts || 4;
+}
+
+function onAmendeCatChange() {
+const sel = document.getElementById('amende-cat');
+const opt = sel.options[sel.selectedIndex];
+document.getElementById('amende-montant').value = opt.dataset.euro || 35;
+document.getElementById('amende-titre').value = opt.dataset.label || '';
+}
+
+async function submitPerte() {
+const sel = document.getElementById('perte-motif');
+const opt = sel.options[sel.selectedIndex];
+const isCustom = sel.value === 'custom';
+
+const pts = isCustom ? Number(document.getElementById('perte-custom-pts').value) : Number(opt.dataset.pts);
+const mois = isCustom ? Number(document.getElementById('perte-custom-mois').value) : Number(opt.dataset.mois);
+const titre = isCustom
+? (document.getElementById('perte-custom-titre').value.trim() || 'Infraction mystère')
+: opt.text.replace(/^[^\s]+\s/, '').split(' (')[0];
+const cat = opt.dataset.cat || 'autre';
+const dateEv = document.getElementById('perte-date').value;
+const includeEuro = document.getElementById('perte-add-euro').checked;
+const montant = includeEuro ? Number(document.getElementById('perte-euro').value || 0) : 0;
+
+const payload = {
+type: 'perte',
+categorie: cat,
+titre,
+points_delta: -Math.abs(pts),
+delai_mois: mois,
+montant,
+date_evenement: dateEv
+};
+
+closeModals();
+const { error } = await db.from('evenements').insert([payload]);
+if (error) alert('Erreur de sauvegarde : ' + error.message);
+await loadAllData();
+}
+
+async function submitGain() {
+const sel = document.getElementById('gain-motif');
+const opt = sel.options[sel.selectedIndex];
+const pts = Math.abs(Number(document.getElementById('gain-pts').value || 1));
+const dateEv = document.getElementById('gain-date').value;
+const titre = opt.text.replace(/^[^\s]+\s/, '').split(' (')[0];
+
+closeModals();
+const { error } = await db.from('evenements').insert([{
+type: 'gain',
+categorie: 'bonus',
+titre,
+points_delta: pts,
+delai_mois: 0,
+montant: 0,
+date_evenement: dateEv
+}]);
+if (error) alert('Erreur de sauvegarde : ' + error.message);
+await loadAllData();
+}
+
+async function submitAmendeSeule() {
+const cat = document.getElementById('amende-cat').value;
+const titre = document.getElementById('amende-titre').value.trim() || 'Amende';
+const montant = Number(document.getElementById('amende-montant').value || 0);
+const dateEv = document.getElementById('amende-date').value;
+
+closeModals();
+const { error } = await db.from('evenements').insert([{
+type: 'amende_seule',
+categorie: cat,
+titre,
+points_delta: 0,
+delai_mois: 0,
+montant,
+date_evenement: dateEv
+}]);
+if (error) alert('Erreur de sauvegarde : ' + error.message);
+await loadAllData();
+}
+
+async function deleteEvent(id) {
+if (!confirm('Supprimer cette ligne de l’historique ?')) return;
+await db.from('evenements').delete().eq('id', id);
+await loadAllData();
+}
+
+async function saveSettings() {
+const date_permis = document.getElementById('set-date-permis').value;
+const aac = document.getElementById('set-aac').checked;
+const rawOv = document.getElementById('set-override').value;
+const ajustement_manuel = rawOv === '' ? null : Number(rawOv);
+
+await db.from('profil').upsert({
+id: 1,
+prenom: 'Selma',
+date_permis,
+aac,
+ajustement_manuel,
+updated_at: new Date().toISOString()
+});
+await loadAllData();
+}
+
+// --- UTILITAIRES ---
+function formatDateShort(d) {
+return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+function formatDateLong(str) {
+if (!str) return '';
+const d = new Date(str + 'T00:00:00');
+return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+function escapeHtml(s) {
+return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+}
+</script>
+</body>
+</html>
