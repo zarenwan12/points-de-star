@@ -779,6 +779,21 @@ Mémo Survie (Code de la route)
 <p style="margin-bottom:8px;">• <strong>Délai de 6 mois :</strong> Pour une perte d'<strong>1 seul point</strong>, récupéré au bout de 6 mois sans nouvelle infraction.</p>
 <p>• <strong>Délai de 2 ou 3 ans :</strong> Selon l'infraction, il faut passer 2 ou 3 ans sans aucune nouvelle perte de points pour tout récupérer. Chaque nouvelle bêtise relance le chronomètre à zéro (à vérifier sur Télépoints pour la date officielle d'enregistrement).</p>
 </div>
+  <!-- BLOC SIGNATURE AYOUB -->
+<div class="card" style="text-align:center; background:linear-gradient(145deg, #FFFFFF, #EFE8DF); border-color:#D8CBB8; padding:22px 20px;">
+<div style="font-size:10.5px; letter-spacing:2.5px; text-transform:uppercase; color:var(--accent); font-weight:700; margin-bottom:8px;">
+Maison de Création • Sur-Mesure
+</div>
+<div style="font-family:var(--serif); font-size:19px; font-weight:700; color:var(--text); margin-bottom:8px;">
+Réalisé par Ayoub El Maidi
+</div>
+<p style="font-size:13px; line-height:1.55; color:var(--muted); margin-bottom:10px;">
+Application réalisé par Ayoub El maidi (faut mon buzz quand même), qui cumule bientôt plusieurs métiers, ingénieur, horloger, maroquinier, médailler (jsp si ça existe), développeur, triathlète et prankeur.  Peut être c'est martin matin cet enculé on sait pas.
+</p>
+<div style="font-family:var(--serif); font-style:italic; font-size:13.5px; color:var(--text);">
+— Toujours fait avec plaisir ✨
+</div>
+</div>
 </section>
 </div>
 
@@ -1195,7 +1210,7 @@ document.getElementById('badge-vip').classList.toggle('unlocked', totalEuros >= 
 
 const listAmendesEl = document.getElementById('list-amendes');
 if (fineEvents.length === 0) {
-listAmendesEl.innerHTML = `<div class="empty-state">0 € dépensé. Le Royal Monceau peut être fier de sa pilote.</div>`;
+listAmendesEl.innerHTML = `<div class="empty-state">0 € dépensé. Hésites pas à rémunérer ton VTC et développeur à mis temps à la place (ceci est un SOS, à l'aide).</div>`;
 } else {
 listAmendesEl.innerHTML = fineEvents.map(ev => `
 <div class="event-item">
@@ -1221,7 +1236,7 @@ document.getElementById('set-override').value = profil.ajustement_manuel !== nul
 }
 
 function getSarcasticQuote(pts, max) {
-if (pts === max) return '« Le pilotes de F1 sont jaloux de ton lifestyle et de ta conduite. Citoyenne modèle. Même le voiturier du Palace est admiratif. »';
+if (pts === max) return '« Le pilotes de F1 sont jaloux de ton lifestyle et de ta conduite. »';
 if (pts === max - 1) return '« Un tout petit point en moins. Mais le swag reste intacte. »';
 if (pts >= Math.ceil(max / 2)) return '« EH ??? Je sais tu es en retard mais commence à ralentir avenue Hoche. »';
 if (pts >= 2) return '« À ce rythme-là, reprends contact avec ton VTC favori. »';
