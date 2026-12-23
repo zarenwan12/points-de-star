@@ -612,7 +612,7 @@ margin-right: 6px;
 
 <!-- ÉCRAN SPLASH GÊNANT -->
 <div id="splash">
-<div class="splash-sub">Points de Star • Club VIP</div>
+<div class="splash-sub">Points de Star</div>
 <div class="splash-quote">
 « Oublie pas t'es la meilleure pilote qui existe »
 <span class="splash-emojis">🤙🤙🤙🤙🤙🤙🤙🤙</span>
@@ -782,16 +782,16 @@ Mémo Survie (Code de la route)
   <!-- BLOC SIGNATURE AYOUB -->
 <div class="card" style="text-align:center; background:linear-gradient(145deg, #FFFFFF, #EFE8DF); border-color:#D8CBB8; padding:22px 20px;">
 <div style="font-size:10.5px; letter-spacing:2.5px; text-transform:uppercase; color:var(--accent); font-weight:700; margin-bottom:8px;">
-Maison de Création • Sur-Mesure
+Remerciement au développeur
 </div>
 <div style="font-family:var(--serif); font-size:19px; font-weight:700; color:var(--text); margin-bottom:8px;">
-Réalisé par Ayoub El Maidi
+Crédit
 </div>
 <p style="font-size:13px; line-height:1.55; color:var(--muted); margin-bottom:10px;">
 Application réalisé par Ayoub El maidi (faut mon buzz quand même), qui cumule bientôt plusieurs métiers, ingénieur, horloger, maroquinier, médailler (jsp si ça existe), développeur, triathlète et prankeur.  Peut être c'est martin matin cet enculé on sait pas.
 </p>
 <div style="font-family:var(--serif); font-style:italic; font-size:13.5px; color:var(--text);">
-— Toujours fait avec plaisir ✨
+— Toujours fait avec plaisir
 </div>
 </div>
 </section>
@@ -1210,7 +1210,7 @@ document.getElementById('badge-vip').classList.toggle('unlocked', totalEuros >= 
 
 const listAmendesEl = document.getElementById('list-amendes');
 if (fineEvents.length === 0) {
-listAmendesEl.innerHTML = `<div class="empty-state">0 € dépensé. Hésites pas à rémunérer ton VTC et développeur à mis temps à la place (ceci est un SOS, à l'aide).</div>`;
+listAmendesEl.innerHTML = `<div class="empty-state">0 € dépensé. Hésites pas à rémunérer le développeur à la place (ceci est un SOS, à l'aide).</div>`;
 } else {
 listAmendesEl.innerHTML = fineEvents.map(ev => `
 <div class="event-item">
