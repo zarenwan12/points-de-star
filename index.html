@@ -1221,21 +1221,20 @@ document.getElementById('set-override').value = profil.ajustement_manuel !== nul
 }
 
 function getSarcasticQuote(pts, max) {
-if (pts === max) return '« Citoyenne modèle. Même le voiturier du Palace est admiratif. »';
-if (pts === max - 1) return '« Un tout petit point en moins. L’élégance reste intacte. »';
-if (pts >= Math.ceil(max / 2)) return '« Zone de turbulences légères. On lève le pied avenue Hoche. »';
-if (pts >= 2) return '« À ce rythme-là, commence à regarder la couleur de ton futur Vélib. »';
-if (pts === 1) return '« IL RESTE 1 POINT. Même une trottinette a la priorité sur toi. »';
-return '« 0 point... Bon, le métro parisien a aussi son charme. »';
+if (pts === max) return '« Le pilotes de F1 sont jaloux de ton lifestyle et de ta conduite. Citoyenne modèle. Même le voiturier du Palace est admiratif. »';
+if (pts === max - 1) return '« Un tout petit point en moins. Mais le swag reste intacte. »';
+if (pts >= Math.ceil(max / 2)) return '« EH ??? Je sais tu es en retard mais commence à ralentir avenue Hoche. »';
+if (pts >= 2) return '« À ce rythme-là, reprends contact avec ton VTC favori. »';
+if (pts === 1) return '« IL RESTE 1 POINT. VTF en vrai nan ? »';
+return '« 0 point... aller lache moi ce permis et va marcher. »';
 }
 
 function getRegretText(euros) {
-if (euros === 0) return '☕ Équivalent : Zéro amende ! Ton budget Iced Matcha Latte est 100 % intact.';
-if (euros <= 40) return `🍵 Équivalent : Environ ${Math.max(1, Math.round(euros / 6.5))} Iced Latte dans un beau café parisien partis en fumée.`;
-if (euros <= 100) return '🥐 Équivalent : Un très beau brunch pour deux... généreusement offert à la Préfecture.';
-if (euros <= 200) return '👠 Équivalent : Une pièce canon en boutique sacrifiée pour les radars français.';
-if (euros <= 350) return '🍸 Équivalent : Une soirée cocktails & pâtisseries au bar du Palace pour l’agent verbalisateur.';
-return '✈️ Équivalent : Un week-end à Milan. Le Trésor Public envisage de t’envoyer une boîte de chocolats.';
+if (euros === 0) return 'Zéro amende ! Conduite parfaite, compte en banque chargé, Selma heureuse';
+if (euros <= 40) return `En vrai moins de 40€ d'amende c'est quoi ? C'est même pas le prix d'un bon brunch`;
+if (euros <= 100) return 'La barre des 100€ n est pas dépassé, on est safe, mais commence à te calmer stp';
+if (euros <= 200) return 'On est pas loin des 200€, tu veux pas conduire bien et plutôt dépenser ton argent dans des trucs plus fun ?';
+return 'Plus de 200€ ???? C est parceque t es habillé en versace, t aimes trop le luxe donc c est ok ';
 }
 
 function getCatIcon(cat, type) {
