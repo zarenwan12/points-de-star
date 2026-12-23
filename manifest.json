@@ -1,0 +1,18 @@
+{
+"name": "Points de Star",
+"short_name": "Points de Star",
+"description": "Compteur VIP de points et palmarès routier de Selma",
+"start_url": "./index.html",
+"display": "standalone",
+"background_color": "#8E1B24",
+"theme_color": "#F6F1EB",
+"orientation": "portrait",
+"icons": [
+{
+"src": "icon.svg",
+"sizes": "any",
+"type": "image/svg+xml",
+"purpose": "any maskable"
+}
+]
+}
