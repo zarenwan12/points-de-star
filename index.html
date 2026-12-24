@@ -685,13 +685,13 @@ margin-right: 6px;
 <div class="wallet-top">
 <span>Compte en banque du Président</span>
 </div>
-
 <div class="wallet-amount" id="ui-total-euros">0 €</div>
 <div class="wallet-sub">généreusement offerts au Trésor Public</div>
-</div>
-<div class="regret-box" id="ui-regret-converter">
+  <div class="regret-box" id="ui-regret-converter">
 ☕ Équivalent : Zéro amende ! Ton budget Iced Matcha Latte est intact.
 </div>
+</div>
+
 <button class="btn btn-primary btn-full" style="margin-bottom: 18px;" onclick="openModal('modal-amende')">
 + Ajouter une amende au palmarès
 </button>
@@ -1158,7 +1158,7 @@ document.getElementById('ui-timer2-sub').textContent = 'Adieu le disque A !';
 const ptsEvents = evenements.filter(e => e.type === 'perte' || e.type === 'gain');
 const listPtsEl = document.getElementById('list-points');
 if (ptsEvents.length === 0) {
-listPtsEl.innerHTML = `<div class="empty-state">Casier vierge. Trop la honte, elle respecte les respecte la règle, GROS NUL !</div>`;
+listPtsEl.innerHTML = `<div class="empty-state">Casier vierge. Trop la honte, elle respecte les respectes, GROS NUL !</div>`;
 } else {
 listPtsEl.innerHTML = ptsEvents.map(ev => {
 const isLoss = ev.points_delta < 0;
@@ -1216,7 +1216,6 @@ listAmendesEl.innerHTML = fineEvents.map(ev => `
 
 // Réglages inputs
 document.getElementById('set-date-permis').value = profil.date_permis;
-document.getElementById('set-aac').checked = !!profil.aac;
 document.getElementById('set-override').value = profil.ajustement_manuel !== null ? profil.ajustement_manuel : '';
 }
 
@@ -1368,7 +1367,7 @@ await loadAllData();
 
 async function saveSettings() {
 const date_permis = document.getElementById('set-date-permis').value;
-const aac = document.getElementById('set-aac').checked;
+const aac = false;
 const rawOv = document.getElementById('set-override').value;
 const ajustement_manuel = rawOv === '' ? null : Number(rawOv);
 
